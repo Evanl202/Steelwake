@@ -150,7 +150,16 @@ public class ShipAbilities : MonoBehaviour
             Debug.Log("Repair Party extinguished fire!");
         }
 
+        ShipFlooding flooding = GetComponent<ShipFlooding>();
+
+        if (flooding != null && flooding.IsFlooding)
+        {
+            flooding.StopFlooding();
+            Debug.Log("Repair Party stopped flooding!");
+        }
+
         repairPartyCooldownTimer = repairPartyCooldown;
+
         Debug.Log("Repair Party activated!");
     }
 

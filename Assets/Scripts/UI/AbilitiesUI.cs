@@ -25,6 +25,12 @@ public class AbilityUI : MonoBehaviour
 
     private ShipFire playerFire;
 
+    [Header("Flooding Timer")]
+    public GameObject floodingPanel;
+    public TMP_Text floodingTimerText;
+
+    private ShipFlooding playerFlooding;
+
     private void Start()
     {
         Invoke(nameof(FindPlayer), 0.1f);
@@ -56,6 +62,7 @@ public class AbilityUI : MonoBehaviour
         }
 
         UpdateFireUI();
+        UpdateFloodingUI();
     }
 
     private void UpdateAbilityVisibility()
@@ -153,4 +160,22 @@ public class AbilityUI : MonoBehaviour
         }
     }
 
+    private void UpdateFloodingUI()
+    {
+        bool flooding =
+            playerFlooding != null && playerFlooding.IsFlooding;
+
+        if (floodingPanel != null &&
+            floodingPanel.activeSelf != flooding)
+        {
+            floodingPanel.SetActive(flooding);
+        }
+
+        if (flooding && floodingTimerText != null)
+        {
+            floodingTimerText.text =
+                "FLOODING: " +
+                playerFlooding.FloodingTimeRemaining.ToString("F0") + "s";
+        }
+    }
 }

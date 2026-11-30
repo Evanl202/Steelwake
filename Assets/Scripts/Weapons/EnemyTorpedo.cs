@@ -9,6 +9,10 @@ public class EnemyTorpedo : MonoBehaviour
     
     private float distanceTravelled = 0f;
 
+    [Header("Flooding")]
+    [Range(0f, 1f)]
+    public float floodingChance = 0.30f;
+
     private void Update()
     {
         float movement = speed * Time.deltaTime;
@@ -45,6 +49,13 @@ public class EnemyTorpedo : MonoBehaviour
 
             player.TakeDamage(finalDamage);
             
+            ShipFlooding flooding = player.GetComponent<ShipFlooding>();
+
+            if (flooding != null &&
+                flooding.TryStartFlooding(floodingChance))
+            {
+                Debug.Log("Player ship is flooding!");
+            }
             if (GameAudioSFX.Instance != null)
             {
                 GameAudioSFX.Instance.PlayUnderwaterExplosion();
