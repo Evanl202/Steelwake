@@ -50,8 +50,6 @@ public class Weapon : MonoBehaviour
     public float gunRange = 30f;
     public float shellSpeed = 30f;
 
-    public float ReloadTimer => reloadTimer;
-
     [Header("Ammo Type")]
     public bool isAP = false;
 
