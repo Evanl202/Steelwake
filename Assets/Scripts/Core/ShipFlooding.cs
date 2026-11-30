@@ -79,7 +79,6 @@ public class ShipFlooding : MonoBehaviour
         floodingCoroutine = null;
         FloodingTimeRemaining = 0f;
 
-        ClearFloodingEffect();
     }
 
     public void StopFlooding()
@@ -93,26 +92,5 @@ public class ShipFlooding : MonoBehaviour
         isFlooding = false;
         FloodingTimeRemaining = 0f;
 
-        ClearFloodingEffect();
-    }
-
-    private void ClearFloodingEffect()
-    {
-        if (activeFloodingEffect != null)
-        {
-            ParticleSystem[] particles =
-                activeFloodingEffect.GetComponentsInChildren<ParticleSystem>(true);
-
-            foreach (ParticleSystem particle in particles)
-            {
-                particle.Stop(
-                    true,
-                    ParticleSystemStopBehavior.StopEmittingAndClear
-                );
-            }
-
-            Destroy(activeFloodingEffect);
-            activeFloodingEffect = null;
-        }
     }
 }

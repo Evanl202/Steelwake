@@ -47,6 +47,7 @@ public class AbilityUI : MonoBehaviour
                 player.GetComponent<ShipAbilities>();
 
             playerFire = player.GetComponent<ShipFire>();
+            playerFlooding = player.GetComponent<ShipFlooding>();
             
             UpdateAbilityVisibility();
         }
