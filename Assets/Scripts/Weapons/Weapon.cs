@@ -1,5 +1,11 @@
 using UnityEngine;
 
+[System.Serializable]
+public class GunFiringGroup
+{
+    public Transform[] firingPoints;
+}
+
 public class Weapon : MonoBehaviour
 {
     [Header("Ship")]
@@ -11,7 +17,14 @@ public class Weapon : MonoBehaviour
     public GameObject apShellPrefab;
 
     public Transform[] gunTransforms;
-    public Transform[] firingPoints;
+    public GunFiringGroup[] gunFiringGroups;
+
+    public float reloadTime = 1f;
+
+    private float[] gunReloadTimers;
+    private int nextGunGroupIndex = 0;
+
+    public float ReloadTimer => GetEarliestReloadTimer();
     
     [Header ("Gun Rotation")]
     public float rotationSpeed = 360f;
@@ -26,9 +39,6 @@ public class Weapon : MonoBehaviour
     public float damage = 25f;
     public float apDamage = 40f;
     public float penetration = 25f;
-
-    public float reloadTime = 1f;
-    private float reloadTimer = 0f;
 
     [Header ("AP Critical Hits")]
     [Range(0f, 1f)]
@@ -80,6 +90,11 @@ public class Weapon : MonoBehaviour
         if (mainCamera == null)
         {
             mainCamera = Camera.main;
+        }
+
+        if (gunFiringGroups != null)
+        {
+            gunReloadTimers = new float[gunFiringGroups.Length];
         }
 
         if (gunTransforms != null)
@@ -146,9 +161,15 @@ public class Weapon : MonoBehaviour
 
         HandleGunRotation();
 
-        if (reloadTimer > 0f)
+        if (gunReloadTimers != null)
         {
-            reloadTimer -= Time.deltaTime;
+            for (int i = 0; i < gunReloadTimers.Length; i++)
+            {
+                if (gunReloadTimers[i] > 0f)
+                {
+                    gunReloadTimers[i] -= Time.deltaTime;
+                }
+            }
         }
 
         if (torpedoReloadTimer > 0f)
@@ -161,7 +182,7 @@ public class Weapon : MonoBehaviour
             isAP = !isAP;
         }
 
-        if (Input.GetMouseButton(0) && reloadTimer <= 0f)
+        if (Input.GetMouseButtonDown(0))
         {
             Fire();
         }
@@ -373,67 +394,106 @@ public class Weapon : MonoBehaviour
             return;
         }
 
-        if (firingPoints == null || firingPoints.Length == 0)
+        if (gunFiringGroups == null ||
+            gunFiringGroups.Length == 0 ||
+            gunReloadTimers == null)
         {
-            Debug.LogWarning("Missing firing point");
+            Debug.LogWarning("Missing gun firing groups");
             return;
         }
-        foreach (Transform point in firingPoints)
+
+        // Check each turret, starting with the next one in sequence.
+        for (int i = 0; i < gunFiringGroups.Length; i++)
         {
-            if (point == null)
+            int groupIndex = nextGunGroupIndex;
+
+            nextGunGroupIndex =
+                (nextGunGroupIndex + 1) % gunFiringGroups.Length;
+
+            GunFiringGroup group = gunFiringGroups[groupIndex];
+
+            // Skip invalid or reloading turrets.
+            if (group == null ||
+                group.firingPoints == null ||
+                gunReloadTimers[groupIndex] > 0f)
+            {
                 continue;
-            
-            GameObject shellObject = Instantiate(
-                selectedShell,
-                point.position,
-                point.rotation
-            );
-
-            Shell shell = shellObject.GetComponent<Shell>();
-
-            if (shell != null)
-            {
-                PickupEffects Turreteffects =
-                    shipTransform.GetComponent<PickupEffects>();
-
-                float damageMultiplier =
-                    Turreteffects != null ? Turreteffects.DamageMultiplier : 1f;
-
-                shell.damage = (isAP ? apDamage : damage)
-                    * damageMultiplier;
-                
-                shell.isAP = isAP;
-                shell.penetration = penetration;
-
-                // Critical stats only apply to AP shells.
-                shell.criticalChance = isAP ? apCriticalChance : 0f;
-                shell.criticalMultiplier = apCriticalMultiplier;
-
-                shell.maxDistance = gunRange;
-                shell.speed = shellSpeed;
             }
-        }
-        
-        if (GameAudioSFX.Instance != null)
-        {
-            PlayerShip playerShip =
-                shipTransform.GetComponent<PlayerShip>();
 
-            if (playerShip != null)
+            bool fired = false;
+
+            // Fire every barrel belonging to this turret.
+            foreach (Transform point in group.firingPoints)
             {
-                GameAudioSFX.Instance.PlayPlayerGunFire(
-                    playerShip.shipClass
+                if (point == null)
+                    continue;
+
+                GameObject shellObject = Instantiate(
+                    selectedShell,
+                    point.position,
+                    point.rotation
                 );
+
+                Shell shell = shellObject.GetComponent<Shell>();
+
+                if (shell != null)
+                {
+                    PickupEffects turretEffects =
+                        shipTransform.GetComponent<PickupEffects>();
+
+                    float damageMultiplier =
+                        turretEffects != null
+                        ? turretEffects.DamageMultiplier
+                        : 1f;
+
+                    shell.damage = (isAP ? apDamage : damage)
+                        * damageMultiplier;
+
+                    shell.isAP = isAP;
+                    shell.penetration = penetration;
+
+                    // Critical stats only apply to AP shells.
+                    shell.criticalChance = isAP ? apCriticalChance : 0f;
+                    shell.criticalMultiplier = apCriticalMultiplier;
+
+                    shell.maxDistance = gunRange;
+                    shell.speed = shellSpeed;
+                }
+
+                fired = true;
             }
+
+            // Don't start a reload if this turret had no valid firing points.
+            if (!fired)
+                continue;
+
+            // Play the gun sound once for this turret's salvo.
+            if (GameAudioSFX.Instance != null)
+            {
+                PlayerShip playerShip =
+                    shipTransform.GetComponent<PlayerShip>();
+
+                if (playerShip != null)
+                {
+                    GameAudioSFX.Instance.PlayPlayerGunFire(
+                        playerShip.shipClass
+                    );
+                }
+            }
+
+            // Apply the existing reload upgrade.
+            PickupEffects effects =
+                shipTransform.GetComponent<PickupEffects>();
+
+            float reloadMultiplier =
+                effects != null ? effects.ReloadMultiplier : 1f;
+
+            // This turret gets its own reload timer.
+            gunReloadTimers[groupIndex] =
+                reloadTime * reloadMultiplier;
+
+            return;
         }
-
-        PickupEffects effects =
-            shipTransform.GetComponent<PickupEffects>();
-
-        float reloadMultiplier =
-            effects != null ? effects.ReloadMultiplier : 1f;
-
-        reloadTimer = reloadTime * reloadMultiplier;
     }
 
     private void FireTorpedo()
@@ -534,4 +594,25 @@ public class Weapon : MonoBehaviour
         torpedoReloadTimer =
             torpedoReloadTime * reloadMultiplier;
     }
+
+    private float GetEarliestReloadTimer()
+    {
+        if (gunReloadTimers == null || gunReloadTimers.Length == 0)
+            return 0f;
+
+        float earliest = float.MaxValue;
+
+        foreach (float timer in gunReloadTimers)
+        {
+            if (timer < earliest)
+            {
+                earliest = timer;
+            }
+        }
+
+        return earliest == float.MaxValue
+            ? 0f
+            : Mathf.Max(0f, earliest);
+    }
+
 }
