@@ -45,6 +45,9 @@ public class UpgradeManager : MonoBehaviour
     public float torpedoRangePercentIncrease = 0.10f;
     public float torpedoSpeedPercentIncrease = 0.10f;
 
+    public float rotationSpeedPercentIncrease = 0.10f;
+    public float turnSpeedPercentIncrease = 0.10f;
+
     [Header("Ability Upgrades")]
     public float smokeDurationIncrease = 1f;
     public float smokeCooldownReduction = 1f;
@@ -61,6 +64,8 @@ public class UpgradeManager : MonoBehaviour
     private float baseGunRange;
     private float baseTorpedoRange;
     private float baseTorpedoProtection;
+    private float baseRotationSpeed;
+    private float baseTurnSpeed;
 
     private void Awake()
     {
@@ -94,6 +99,7 @@ public class UpgradeManager : MonoBehaviour
             if (playerMovement != null)
             {
                 baseMaxSpeed = playerMovement.maxSpeed;
+                baseTurnSpeed = playerMovement.baseTurnSpeed;
             }
 
             if (playerShip != null)
@@ -106,6 +112,7 @@ public class UpgradeManager : MonoBehaviour
             if (playerWeapon != null)
             {
                 baseGunRange = playerWeapon.gunRange;
+                baseRotationSpeed = playerWeapon.rotationSpeed;
 
                 if (playerWeapon.torpedoPrefab != null)
                 {
@@ -884,6 +891,48 @@ public class UpgradeManager : MonoBehaviour
         );
     }
 
+    public void UpgradeRotationSpeed()
+    {
+        if (playerWeapon == null)
+        {
+            Debug.LogWarning("UpgradeManager: Player Weapon not assigned");
+            return;
+        }
+
+        playerWeapon.rotationSpeed = Mathf.Min(
+            playerWeapon.rotationSpeed +
+            (baseRotationSpeed * rotationSpeedPercentIncrease),
+            360f
+        );
+
+        Debug.Log(
+            "Rotation Speed upgraded! New speed: " +
+            playerWeapon.rotationSpeed + " degrees/second"
+        );
+    }
+
+    public void UpgradeTurnSpeed()
+    {
+        if (playerMovement == null)
+        {
+            Debug.LogWarning("UpgradeManager: Player Movement not assigned");
+            return;
+        }
+
+        float turnSpeedCap = baseTurnSpeed * 2f;
+
+        playerMovement.baseTurnSpeed = Mathf.Min(
+            playerMovement.baseTurnSpeed +
+            (baseTurnSpeed * turnSpeedPercentIncrease),
+            turnSpeedCap
+        );
+
+        Debug.Log(
+            "Turning Speed upgraded! New speed: " +
+            playerMovement.baseTurnSpeed
+        );
+    }
+
     // Upgrade availability checks
     public bool CanUpgradeSpeed()
     {
@@ -951,5 +1000,17 @@ public class UpgradeManager : MonoBehaviour
     {
         return ExperienceManager.Instance != null &&
             ExperienceManager.Instance.xpMultiplier < 2f;
+    }
+
+    public bool CanUpgradeRotationSpeed()
+    {
+        return playerWeapon != null &&
+            playerWeapon.rotationSpeed < 360f;
+    }
+
+    public bool CanUpgradeTurnSpeed()
+    {
+        return playerMovement != null &&
+            playerMovement.baseTurnSpeed < baseTurnSpeed * 2f;
     }
 }

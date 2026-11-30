@@ -285,6 +285,18 @@ public class LevelUpUI : MonoBehaviour
             "XP MULTIPLIER",
             "Increase XP gained by 10%. Maximum multiplier: 2x",
             40
+        ),
+
+        new UpgradeData(
+            "ROTATION SPEED",
+            "Increase gun and torpedo launcher rotation speed by 10% of original speed. Maximum: 360 degrees/second",
+            41
+        ),
+
+        new UpgradeData(
+            "TURNING SPEED",
+            "Increase ship turning speed by 10% of original speed",
+            42
         )
     };
 
@@ -474,6 +486,18 @@ public class LevelUpUI : MonoBehaviour
             {
                 availableUpgrades.Add(upgrades[28]);
             }
+        }
+
+        // Rotation Speed
+        if (UpgradeManager.Instance.CanUpgradeRotationSpeed())
+        {
+            availableUpgrades.Add(upgrades[41]);
+        }
+
+        // Turning Speed
+        if (UpgradeManager.Instance.CanUpgradeTurnSpeed())
+        {
+            availableUpgrades.Add(upgrades[42]);
         }
 
         // XP Multiplier
@@ -760,6 +784,13 @@ public class LevelUpUI : MonoBehaviour
                 UpgradeManager.Instance.UpgradeXPMultiplier();
                 break;
 
+            case 41:
+                UpgradeManager.Instance.UpgradeRotationSpeed();
+                break;
+
+            case 42:
+                UpgradeManager.Instance.UpgradeTurnSpeed();
+                break;
         }
 
         levelUpPanel.SetActive(false);
