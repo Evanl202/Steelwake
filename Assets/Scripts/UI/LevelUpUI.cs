@@ -322,6 +322,7 @@ public class LevelUpUI : MonoBehaviour
     private void Start()
     {
         levelUpPanel.SetActive(false);
+        UpdateBanButtons();
     }
 
     public void ShowLevelUp()
@@ -331,6 +332,7 @@ public class LevelUpUI : MonoBehaviour
         levelUpPanel.SetActive(true);
 
         UpdateBanTokenText();
+        UpdateBanButtons();
 
         if (GameAudioSFX.Instance != null)
         {
@@ -875,6 +877,7 @@ public class LevelUpUI : MonoBehaviour
         ReplaceBannedChoice(choiceNumber);
 
         UpdateBanTokenText();
+        UpdateBanButtons();
 
         if (GameAudioSFX.Instance != null)
         {
@@ -882,6 +885,24 @@ public class LevelUpUI : MonoBehaviour
         }
 
         Debug.Log("Banned upgrade: " + selectedUpgrade.upgradeName);
+    }
+
+    private void UpdateBanButtons()
+    {
+        int tokens = ExperienceManager.Instance != null
+            ? ExperienceManager.Instance.BanTokens
+            : 0;
+
+        bool canBan = tokens > 0 && availableUpgrades.Count > 3;
+
+        if (banButton1 != null)
+            banButton1.interactable = canBan;
+
+        if (banButton2 != null)
+            banButton2.interactable = canBan;
+
+        if (banButton3 != null)
+            banButton3.interactable = canBan;
     }
 
     private void ReplaceBannedChoice(int choiceNumber)
