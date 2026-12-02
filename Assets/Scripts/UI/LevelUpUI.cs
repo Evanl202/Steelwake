@@ -22,6 +22,16 @@ public class LevelUpUI : MonoBehaviour
     public TMP_Text button3Name;
     public TMP_Text button3Description;
 
+    [Header("Upgrade Ban Buttons")]
+    public Button banButton1;
+    public Button banButton2;
+    public Button banButton3;
+
+    public TMP_Text banTokenText;
+
+    private HashSet<int> bannedUpgradeTypes =
+        new HashSet<int>();
+
     private UpgradeData[] upgrades =
     {
         // SPEED
@@ -813,6 +823,49 @@ public class LevelUpUI : MonoBehaviour
 
         Debug.Log("Level up panel closed");
     }
+
+    public void BanChoice(int choiceNumber)
+    {
+        if (ExperienceManager.Instance == null)
+            return;
+
+        if (!ExperienceManager.Instance.TrySpendBanToken())
+            return;
+
+        UpgradeData selectedUpgrade = null;
+
+        if (choiceNumber == 1)
+            selectedUpgrade = choice1;
+        else if (choiceNumber == 2)
+            selectedUpgrade = choice2;
+        else if (choiceNumber == 3)
+            selectedUpgrade = choice3;
+
+        if (selectedUpgrade == null)
+            return;
+
+        bannedUpgradeTypes.Add(selectedUpgrade.upgradeType);
+
+        availableUpgrades.RemoveAll(
+            upgrade => upgrade.upgradeType == selectedUpgrade.upgradeType
+        );
+
+        ReplaceBannedChoice(selectedUpgrade.upgradeType);
+
+        UpdateBanTokenText();
+    }
+
+    private void UpdateBanTokenText()
+    {
+        if (banTokenText != null &&
+            ExperienceManager.Instance != null)
+        {
+            banTokenText.text =
+                "BAN TOKENS: " +
+                ExperienceManager.Instance.BanTokens + "/10";
+        }
+    }
+    
 }
 
 [System.Serializable]
