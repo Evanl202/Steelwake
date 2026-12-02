@@ -59,9 +59,11 @@ public class GameManager : MonoBehaviour
     {
         if (!gameRunning)
             return;
-        
+
         gameRunning = false;
         Debug.Log("Game Over");
+
+        UpdateRunStatistics();
 
         if (gameOverPanel != null)
         {
@@ -122,5 +124,33 @@ public class GameManager : MonoBehaviour
     public void RecordWave(int wave)
     {
         highestWave = Mathf.Max(highestWave, wave);
+    }
+
+    private void UpdateRunStatistics()
+    {
+        if (runStatisticsText == null)
+        {
+            Debug.LogWarning(
+                "GameManager: Run Statistics Text is not assigned."
+            );
+            return;
+        }
+
+        float survivalTime = gameTimer != null
+            ? gameTimer.elapsedTime
+            : 0f;
+
+        int minutes = Mathf.FloorToInt(survivalTime / 60f);
+        int seconds = Mathf.FloorToInt(survivalTime % 60f);
+
+        runStatisticsText.text =
+            $"SURVIVAL TIME: {minutes:00}:{seconds:00}\n" +
+            $"HIGHEST WAVE: {highestWave}\n" +
+            $"ENEMIES DEFEATED: {enemiesDefeated}\n" +
+            $"ELITE ENEMIES DEFEATED: {elitesDefeated}\n" +
+            $"BOSSES DEFEATED: {bossesDefeated}\n" +
+            $"DAMAGE DEALT: {damageDealt:N0}\n" +
+            $"DAMAGE RECEIVED: {damageReceived:N0}\n" +
+            $"XP COLLECTED: {xpCollected:N0}";
     }
 }
