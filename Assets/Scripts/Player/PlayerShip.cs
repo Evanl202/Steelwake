@@ -38,11 +38,16 @@ public class PlayerShip : MonoBehaviour
             return;
         }
         
+        float actualDamage = Mathf.Min(
+            damage,
+            Mathf.Max(0f, currentHealth)
+        );
+
         currentHealth -= damage;
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.RecordDamageReceived(damage);
+            GameManager.Instance.RecordDamageReceived(actualDamage);
         }
 
         if (GameAudioSFX.Instance != null)

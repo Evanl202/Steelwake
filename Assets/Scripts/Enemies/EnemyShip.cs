@@ -413,11 +413,16 @@ public class EnemyShip : MonoBehaviour
 
     public void TakeDamage(float damage, bool isCritical = false)
     {
+        float actualDamage = Mathf.Min(
+            damage,
+            Mathf.Max(0f, currentHealth)
+        );
+
         currentHealth -= damage;
 
         if (GameManager.Instance != null)
         {
-            GameManager.Instance.RecordDamageDealt(damage);
+            GameManager.Instance.RecordDamageDealt(actualDamage);
         }
 
         if (GameAudioSFX.Instance != null)
@@ -456,11 +461,12 @@ public class EnemyShip : MonoBehaviour
     private void Die()
     {
         Debug.Log("Enemy Destroyed");
-        
+
         if (GameManager.Instance != null)
         {
             GameManager.Instance.RecordEnemyDefeated(
-                CompareTag("Boss")
+                CompareTag("Boss"),
+                isElite
             );
         }
 

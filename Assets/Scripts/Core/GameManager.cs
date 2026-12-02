@@ -19,6 +19,7 @@ public class GameManager : MonoBehaviour
     public float damageReceived;
     public int xpCollected;
     public int highestWave;
+    public int elitesDefeated;
 
     [Header("Statistics UI")]
     public GameTimer gameTimer;
@@ -86,7 +87,7 @@ public class GameManager : MonoBehaviour
         SceneManager.LoadScene("MainMenu");
     }
 
-    public void RecordEnemyDefeated(bool isBoss)
+    public void RecordEnemyDefeated(bool isBoss, bool isElite)
     {
         if (isBoss)
         {
@@ -95,6 +96,11 @@ public class GameManager : MonoBehaviour
         else
         {
             enemiesDefeated++;
+        }
+
+        if (isElite)
+        {
+            elitesDefeated++;
         }
     }
 
