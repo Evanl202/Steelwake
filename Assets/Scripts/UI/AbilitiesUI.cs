@@ -13,9 +13,9 @@ public class AbilityUI : MonoBehaviour
     }
 
     [Header("Ability Icons")]
-    public AbilityIcon smoke;
-    public AbilityIcon repair;
-    public AbilityIcon repairParty;
+    public AbilityIcon smoke = new AbilityIcon();
+    public AbilityIcon repair = new AbilityIcon();
+    public AbilityIcon repairParty = new AbilityIcon();
 
     [Header("Status Icons")]
     public GameObject firePanel;
@@ -66,13 +66,13 @@ public class AbilityUI : MonoBehaviour
         if (playerAbilities == null)
             return;
 
-        if (smoke.panel != null)
+        if (smoke != null && smoke.panel != null)
             smoke.panel.SetActive(playerAbilities.hasSmoke);
 
-        if (repair.panel != null)
+        if (repair != null && repair.panel != null)
             repair.panel.SetActive(playerAbilities.hasRepair);
 
-        if (repairParty.panel != null)
+        if (repairParty != null && repairParty.panel != null)
             repairParty.panel.SetActive(playerAbilities.hasRepairParty);
     }
 
