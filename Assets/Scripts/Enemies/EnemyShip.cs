@@ -415,6 +415,11 @@ public class EnemyShip : MonoBehaviour
     {
         currentHealth -= damage;
 
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RecordDamageDealt(damage);
+        }
+
         if (GameAudioSFX.Instance != null)
         {
             GameAudioSFX.Instance.PlayEnemyHit();
@@ -451,6 +456,13 @@ public class EnemyShip : MonoBehaviour
     private void Die()
     {
         Debug.Log("Enemy Destroyed");
+        
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RecordEnemyDefeated(
+                CompareTag("Boss")
+            );
+        }
 
         if (xpPickupPrefab != null)
         {

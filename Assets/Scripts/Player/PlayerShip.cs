@@ -40,6 +40,11 @@ public class PlayerShip : MonoBehaviour
         
         currentHealth -= damage;
 
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RecordDamageReceived(damage);
+        }
+
         if (GameAudioSFX.Instance != null)
         {
             GameAudioSFX.Instance.PlayPlayerHit();

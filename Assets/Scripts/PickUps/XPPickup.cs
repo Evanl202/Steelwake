@@ -32,6 +32,11 @@ public class XPPickup : MonoBehaviour
         {
             gainedXP = ExperienceManager.Instance.AddXP(xpAmount);
         }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RecordXPCollected(gainedXP);
+        }
         
         if (GameAudioSFX.Instance != null)
         {

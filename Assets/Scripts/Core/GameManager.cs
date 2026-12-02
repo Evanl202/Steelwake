@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
@@ -10,6 +11,18 @@ public class GameManager : MonoBehaviour
 
     [Header ("UI")]
     public GameObject gameOverPanel;
+
+    [Header("Run Statistics")]
+    public int enemiesDefeated;
+    public int bossesDefeated;
+    public float damageDealt;
+    public float damageReceived;
+    public int xpCollected;
+    public int highestWave;
+
+    [Header("Statistics UI")]
+    public GameTimer gameTimer;
+    public TMP_Text runStatisticsText;
 
     private void Awake()
     {
@@ -34,6 +47,11 @@ public class GameManager : MonoBehaviour
         {
             gameOverPanel.SetActive(false);
         }
+
+        if (gameTimer == null)
+    {
+        gameTimer = FindFirstObjectByType<GameTimer>();
+    }
     }
 
     public void GameOver()
@@ -66,5 +84,37 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 1f;
 
         SceneManager.LoadScene("MainMenu");
+    }
+
+    public void RecordEnemyDefeated(bool isBoss)
+    {
+        if (isBoss)
+        {
+            bossesDefeated++;
+        }
+        else
+        {
+            enemiesDefeated++;
+        }
+    }
+
+    public void RecordDamageDealt(float damage)
+    {
+        damageDealt += damage;
+    }
+
+    public void RecordDamageReceived(float damage)
+    {
+        damageReceived += damage;
+    }
+
+    public void RecordXPCollected(int amount)
+    {
+        xpCollected += amount;
+    }
+
+    public void RecordWave(int wave)
+    {
+        highestWave = Mathf.Max(highestWave, wave);
     }
 }

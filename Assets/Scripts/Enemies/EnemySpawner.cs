@@ -68,6 +68,11 @@ public class EnemySpawner : MonoBehaviour
         {
             waveAnnouncementUI.ShowWave(currentWave);
         }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.RecordWave(currentWave);
+        }
     }
 
     private int GetEnemyLimit()
@@ -109,6 +114,12 @@ public class EnemySpawner : MonoBehaviour
         if (waveTimer <= 0f)
         {
             currentWave++;
+
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.RecordWave(currentWave);
+            }
+            
             waveTimer = waveDuration;
             spawnTimer = GetCurrentSpawnInterval();
 
