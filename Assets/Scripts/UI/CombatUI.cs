@@ -1,37 +1,36 @@
 using UnityEngine;
-using TMPro;
 using UnityEngine.UI;
+using TMPro;
 
 public class CombatUI : MonoBehaviour
 {
-    [Header ("UI")]
-    public TMP_Text weaponName;
-    public TMP_Text ammoType;
-    public TMP_Text reloadText;
-    public Slider reloadBar;
+    [Header("Main Battery")]
+    public Image mainBatteryIcon;
+    public Sprite heShellIcon;
+    public Sprite apShellIcon;
+    public Image mainBatteryRadial;
+    public TMP_Text mainBatteryTimer;
+
+    [Header("Torpedoes")]
+    public GameObject torpedoPanel;
+    public Image torpedoRadial;
+    public TMP_Text torpedoTimer;
 
     private PlayerShip playerShip;
     private Weapon weapon;
 
-    [Header("Torpedo UI")]
-    public TMP_Text torpedoName;
-    public TMP_Text torpedoReloadText;
-    public Slider torpedoReloadBar;
-
     private void Update()
     {
-        // Only search for a player when one has not been found yet.
-        if (playerShip == null)
+        if (playerShip == null || weapon == null)
         {
             FindActiveWeapon();
         }
 
         if (weapon == null)
             return;
-        
-        UpdateWeaponInfo();
-        UpdateReload();
-        UpdateTorpedoReload();
+
+        UpdateMainBattery();
+        UpdateTorpedoes();
     }
 
     private void FindActiveWeapon()
@@ -47,68 +46,63 @@ public class CombatUI : MonoBehaviour
         weapon = playerShip.GetComponentInChildren<Weapon>();
     }
 
-    private void UpdateWeaponInfo()
+    private void UpdateMainBattery()
     {
-        weaponName.text = "MAIN BATTERY";
-        if (weapon.isAP)
+        // Switch between the HE and AP shell icons.
+        if (mainBatteryIcon != null)
         {
-            ammoType.text = "AMMO: AP";
-        }
-        else
-        {
-            ammoType.text = "AMMO: HE";
-        }
-    }
+            mainBatteryIcon.sprite =
+                weapon.isAP ? apShellIcon : heShellIcon;
 
-    private void UpdateReload()
-    {
+            mainBatteryIcon.enabled =
+                mainBatteryIcon.sprite != null;
+        }
+
         float reloadTime = weapon.reloadTime;
         float remainingTime = weapon.ReloadTimer;
 
-        if (remainingTime <= 0f)
-        {
-            reloadText.text = "RELOAD: READY";
-            reloadBar.value = 1f;
-        }
-        else
-        {
-            reloadText.text = "RELOAD: " + remainingTime.ToString("0.0") + "s";
+        float remainingRatio = reloadTime > 0f
+            ? Mathf.Clamp01(remainingTime / reloadTime)
+            : 0f;
 
-            float progress = 1f - (remainingTime / reloadTime);
-            reloadBar.value = progress;
+        if (mainBatteryRadial != null)
+            mainBatteryRadial.fillAmount = remainingRatio;
+
+        if (mainBatteryTimer != null)
+        {
+            mainBatteryTimer.text = remainingTime > 0f
+                ? remainingTime.ToString("0.0")
+                : "";
         }
     }
 
-    private void UpdateTorpedoReload()
+    private void UpdateTorpedoes()
     {
-        // Ship has no torpedo
-        if (weapon.torpedoPrefab == null ||
-            weapon.torpedoReloadTime <= 0f)
-        {
-            torpedoName.text = "TORPEDO";
-            torpedoReloadText.text = "NO TORPEDOES";
-            torpedoReloadBar.value = 0f;
+        bool hasTorpedoes =
+            weapon.torpedoPrefab != null &&
+            weapon.torpedoReloadTime > 0f;
+
+        if (torpedoPanel != null)
+            torpedoPanel.SetActive(hasTorpedoes);
+
+        if (!hasTorpedoes)
             return;
-        }
 
         float reloadTime = weapon.torpedoReloadTime;
         float remainingTime = weapon.TorpedoReloadTimer;
 
-        torpedoName.text = "TORPEDO";
+        float remainingRatio = reloadTime > 0f
+            ? Mathf.Clamp01(remainingTime / reloadTime)
+            : 0f;
 
-        if (remainingTime <= 0f)
+        if (torpedoRadial != null)
+            torpedoRadial.fillAmount = remainingRatio;
+
+        if (torpedoTimer != null)
         {
-            torpedoReloadText.text = "RELOAD: READY";
-            torpedoReloadBar.value = 1f;
-        }
-        else
-        {
-            torpedoReloadText.text =
-                "RELOAD: " + remainingTime.ToString("0.0") + "s";
-
-            float progress = 1f - (remainingTime / reloadTime);
-
-            torpedoReloadBar.value = progress;
+            torpedoTimer.text = remainingTime > 0f
+                ? remainingTime.ToString("0.0")
+                : "";
         }
     }
 }

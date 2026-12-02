@@ -1,34 +1,31 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 public class AbilityUI : MonoBehaviour
 {
-    [Header("Ability Panels")]
-    public GameObject smokePanel;
-    public GameObject repairPanel;
-    public GameObject repairPartyPanel;
+    [System.Serializable]
+    public class AbilityIcon
+    {
+        public GameObject panel;
+        public Image cooldownRadial;
+        public TMP_Text timer;
+    }
 
-    [Header("Smoke")]
-    public TMP_Text smokeCooldownText;
+    [Header("Ability Icons")]
+    public AbilityIcon smoke;
+    public AbilityIcon repair;
+    public AbilityIcon repairParty;
 
-    [Header("Repair")]
-    public TMP_Text repairCooldownText;
+    [Header("Status Icons")]
+    public GameObject firePanel;
+    public TMP_Text fireTimer;
+
+    public GameObject floodingPanel;
+    public TMP_Text floodingTimer;
 
     private ShipAbilities playerAbilities;
-
-    [Header("Repair Party")]
-    public TMP_Text repairPartyCooldownText;
-
-    [Header("Fire Timer")]
-    public GameObject firePanel;
-    public TMP_Text fireTimerText;
-
     private ShipFire playerFire;
-
-    [Header("Flooding Timer")]
-    public GameObject floodingPanel;
-    public TMP_Text floodingTimerText;
-
     private ShipFlooding playerFlooding;
 
     private void Start()
@@ -41,16 +38,14 @@ public class AbilityUI : MonoBehaviour
         GameObject player =
             GameObject.FindGameObjectWithTag("Player");
 
-        if (player != null)
-        {
-            playerAbilities =
-                player.GetComponent<ShipAbilities>();
+        if (player == null)
+            return;
 
-            playerFire = player.GetComponent<ShipFire>();
-            playerFlooding = player.GetComponent<ShipFlooding>();
-            
-            UpdateAbilityVisibility();
-        }
+        playerAbilities = player.GetComponent<ShipAbilities>();
+        playerFire = player.GetComponent<ShipFire>();
+        playerFlooding = player.GetComponent<ShipFlooding>();
+
+        UpdateAbilityVisibility();
     }
 
     private void Update()
@@ -71,93 +66,113 @@ public class AbilityUI : MonoBehaviour
         if (playerAbilities == null)
             return;
 
-        if (smokePanel != null)
-            smokePanel.SetActive(playerAbilities.hasSmoke);
+        if (smoke.panel != null)
+            smoke.panel.SetActive(playerAbilities.hasSmoke);
 
-        if (repairPanel != null)
-            repairPanel.SetActive(playerAbilities.hasRepair);
+        if (repair.panel != null)
+            repair.panel.SetActive(playerAbilities.hasRepair);
 
-        if (repairPartyPanel != null)
-            repairPartyPanel.SetActive(playerAbilities.hasRepairParty);
+        if (repairParty.panel != null)
+            repairParty.panel.SetActive(playerAbilities.hasRepairParty);
     }
 
     private void UpdateSmokeUI()
     {
-        if (!playerAbilities.hasSmoke || smokeCooldownText == null)
+        if (!playerAbilities.hasSmoke)
             return;
 
         if (playerAbilities.IsInSmoke)
         {
-            smokeCooldownText.text =
-                "ACTIVE\n" +
-                playerAbilities.GetSmokeDurationRemaining()
-                    .ToString("F1") + "s";
-        }
-        else if (playerAbilities.GetSmokeCooldownRemaining() > 0f)
-        {
-            smokeCooldownText.text =
-                "COOLDOWN\n" +
-                playerAbilities.GetSmokeCooldownRemaining()
-                    .ToString("F1") + "s";
+            float remaining =
+                playerAbilities.GetSmokeDurationRemaining();
+
+            SetAbilityDisplay(
+                smoke,
+                remaining,
+                playerAbilities.smokeDuration,
+                remaining.ToString("F1")
+            );
         }
         else
         {
-            smokeCooldownText.text =
-                "READY\n[F]";
+            float remaining =
+                playerAbilities.GetSmokeCooldownRemaining();
+
+            SetAbilityDisplay(
+                smoke,
+                remaining,
+                playerAbilities.smokeCooldown,
+                remaining > 0f ? remaining.ToString("F1") : "F"
+            );
         }
     }
 
     private void UpdateRepairUI()
     {
-        if (!playerAbilities.hasRepair || repairCooldownText == null)
+        if (!playerAbilities.hasRepair)
             return;
 
-        if (playerAbilities.GetRepairCooldownRemaining() > 0f)
-        {
-            repairCooldownText.text =
-                "COOLDOWN\n" +
-                playerAbilities.GetRepairCooldownRemaining()
-                    .ToString("F1") + "s";
-        }
-        else
-        {
-            repairCooldownText.text =
-                "READY\n[E]";
-        }
+        float remaining =
+            playerAbilities.GetRepairCooldownRemaining();
+
+        SetAbilityDisplay(
+            repair,
+            remaining,
+            playerAbilities.repairCooldown,
+            remaining > 0f ? remaining.ToString("F1") : "E"
+        );
     }
 
     private void UpdateRepairPartyUI()
     {
-        if (!playerAbilities.hasRepairParty || repairPartyCooldownText == null)
+        if (!playerAbilities.hasRepairParty)
             return;
 
-        if (playerAbilities.GetRepairPartyCooldownRemaining() > 0f)
+        float remaining =
+            playerAbilities.GetRepairPartyCooldownRemaining();
+
+        SetAbilityDisplay(
+            repairParty,
+            remaining,
+            playerAbilities.repairPartyCooldown,
+            remaining > 0f ? remaining.ToString("F1") : "C"
+        );
+    }
+
+    private void SetAbilityDisplay(
+        AbilityIcon ability,
+        float remaining,
+        float totalTime,
+        string displayText)
+    {
+        if (ability == null)
+            return;
+
+        if (ability.timer != null)
+            ability.timer.text = displayText;
+
+        if (ability.cooldownRadial != null)
         {
-            repairPartyCooldownText.text =
-                "COOLDOWN\n" +
-                playerAbilities.GetRepairPartyCooldownRemaining()
-                    .ToString("F1") + "s";
-        }
-        else
-        {
-            repairPartyCooldownText.text = "READY\n[C]";
+            float fill = totalTime > 0f
+                ? Mathf.Clamp01(remaining / totalTime)
+                : 0f;
+
+            ability.cooldownRadial.fillAmount = fill;
         }
     }
 
     private void UpdateFireUI()
     {
-        bool burning = playerFire != null && playerFire.IsBurning;
+        bool burning =
+            playerFire != null && playerFire.IsBurning;
 
-        if (firePanel != null && firePanel.activeSelf != burning)
-            {
-                firePanel.SetActive(burning);
-            }
-            
-        if (burning && fireTimerText != null)
+        if (firePanel != null)
+            firePanel.SetActive(burning);
+
+        if (burning && fireTimer != null)
         {
-            fireTimerText.text =
-                "ON FIRE: " +
-                playerFire.FireTimeRemaining.ToString("F0") + "s";
+            fireTimer.text =
+                playerFire.FireTimeRemaining.ToString("F0");
         }
     }
 
@@ -166,17 +181,13 @@ public class AbilityUI : MonoBehaviour
         bool flooding =
             playerFlooding != null && playerFlooding.IsFlooding;
 
-        if (floodingPanel != null &&
-            floodingPanel.activeSelf != flooding)
-        {
+        if (floodingPanel != null)
             floodingPanel.SetActive(flooding);
-        }
 
-        if (flooding && floodingTimerText != null)
+        if (flooding && floodingTimer != null)
         {
-            floodingTimerText.text =
-                "FLOODING: " +
-                playerFlooding.FloodingTimeRemaining.ToString("F0") + "s";
+            floodingTimer.text =
+                playerFlooding.FloodingTimeRemaining.ToString("F0");
         }
     }
 }
