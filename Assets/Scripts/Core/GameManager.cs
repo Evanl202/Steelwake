@@ -51,7 +51,7 @@ public class GameManager : MonoBehaviour
 
         if (gameTimer == null)
     {
-        gameTimer = FindFirstObjectByType<GameTimer>();
+        gameTimer = FindAnyObjectByType<GameTimer>();
     }
     }
 
