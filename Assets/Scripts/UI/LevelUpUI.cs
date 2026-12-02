@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections.Generic;
 
 public class LevelUpUI : MonoBehaviour
 {
@@ -31,6 +32,9 @@ public class LevelUpUI : MonoBehaviour
 
     private HashSet<int> bannedUpgradeTypes =
         new HashSet<int>();
+
+    private List<UpgradeData> availableUpgrades =
+        new List<UpgradeData>();
 
     private UpgradeData[] upgrades =
     {
@@ -326,6 +330,8 @@ public class LevelUpUI : MonoBehaviour
 
         levelUpPanel.SetActive(true);
 
+        UpdateBanTokenText();
+
         if (GameAudioSFX.Instance != null)
         {
             GameAudioSFX.Instance.PlayLevelUp();
@@ -338,8 +344,7 @@ public class LevelUpUI : MonoBehaviour
 
     private void GenerateChoices()
     {
-        System.Collections.Generic.List<UpgradeData> availableUpgrades =
-            new System.Collections.Generic.List<UpgradeData>();
+        availableUpgrades.Clear();
 
         if (UpgradeManager.Instance == null)
         {
@@ -515,6 +520,11 @@ public class LevelUpUI : MonoBehaviour
         {
             availableUpgrades.Add(upgrades[40]);
         }
+
+        // Remove upgrades banned during this run.
+        availableUpgrades.RemoveAll(
+            upgrade => bannedUpgradeTypes.Contains(upgrade.upgradeType)
+        );
 
         // Safety check
         if (availableUpgrades.Count < 3)
@@ -823,13 +833,10 @@ public class LevelUpUI : MonoBehaviour
 
         Debug.Log("Level up panel closed");
     }
-
+    
     public void BanChoice(int choiceNumber)
     {
         if (ExperienceManager.Instance == null)
-            return;
-
-        if (!ExperienceManager.Instance.TrySpendBanToken())
             return;
 
         UpgradeData selectedUpgrade = null;
@@ -840,32 +847,131 @@ public class LevelUpUI : MonoBehaviour
             selectedUpgrade = choice2;
         else if (choiceNumber == 3)
             selectedUpgrade = choice3;
+        else
+            return;
 
         if (selectedUpgrade == null)
             return;
 
-        bannedUpgradeTypes.Add(selectedUpgrade.upgradeType);
+        if (bannedUpgradeTypes.Contains(selectedUpgrade.upgradeType))
+            return;
+
+        // Need at least one replacement.
+        if (availableUpgrades.Count <= 3)
+            return;
+
+        // Spend token only after validation.
+        if (!ExperienceManager.Instance.TrySpendBanToken())
+            return;
+
+        int bannedType = selectedUpgrade.upgradeType;
+
+        bannedUpgradeTypes.Add(bannedType);
 
         availableUpgrades.RemoveAll(
-            upgrade => upgrade.upgradeType == selectedUpgrade.upgradeType
+            upgrade => upgrade.upgradeType == bannedType
         );
 
-        ReplaceBannedChoice(selectedUpgrade.upgradeType);
+        ReplaceBannedChoice(choiceNumber);
 
         UpdateBanTokenText();
+
+        if (GameAudioSFX.Instance != null)
+        {
+            GameAudioSFX.Instance.PlayUpgradeClick();
+        }
+
+        Debug.Log("Banned upgrade: " + selectedUpgrade.upgradeName);
+    }
+
+    private void ReplaceBannedChoice(int choiceNumber)
+    {
+        UpgradeData otherChoice1 = null;
+        UpgradeData otherChoice2 = null;
+
+        if (choiceNumber == 1)
+        {
+            otherChoice1 = choice2;
+            otherChoice2 = choice3;
+        }
+        else if (choiceNumber == 2)
+        {
+            otherChoice1 = choice1;
+            otherChoice2 = choice3;
+        }
+        else if (choiceNumber == 3)
+        {
+            otherChoice1 = choice1;
+            otherChoice2 = choice2;
+        }
+
+        List<UpgradeData> replacements =
+            new List<UpgradeData>();
+
+        foreach (UpgradeData upgrade in availableUpgrades)
+        {
+            if (upgrade.upgradeType == otherChoice1.upgradeType)
+                continue;
+
+            if (upgrade.upgradeType == otherChoice2.upgradeType)
+                continue;
+
+            replacements.Add(upgrade);
+        }
+
+        if (replacements.Count == 0)
+        {
+            Debug.LogWarning("No replacement upgrades available.");
+            return;
+        }
+
+        UpgradeData replacement =
+            replacements[Random.Range(0, replacements.Count)];
+
+        if (choiceNumber == 1)
+        {
+            choice1 = replacement;
+
+            DisplayUpgrade(
+                choice1,
+                button1Name,
+                button1Description
+            );
+        }
+        else if (choiceNumber == 2)
+        {
+            choice2 = replacement;
+
+            DisplayUpgrade(
+                choice2,
+                button2Name,
+                button2Description
+            );
+        }
+        else if (choiceNumber == 3)
+        {
+            choice3 = replacement;
+
+            DisplayUpgrade(
+                choice3,
+                button3Name,
+                button3Description
+            );
+        }
     }
 
     private void UpdateBanTokenText()
     {
-        if (banTokenText != null &&
-            ExperienceManager.Instance != null)
-        {
-            banTokenText.text =
-                "BAN TOKENS: " +
-                ExperienceManager.Instance.BanTokens + "/10";
-        }
+        if (banTokenText == null)
+            return;
+
+        int tokens = ExperienceManager.Instance != null
+            ? ExperienceManager.Instance.BanTokens
+            : 0;
+
+        banTokenText.text = "BAN TOKENS: " + tokens + "/10";
     }
-    
+
 }
 
 [System.Serializable]
