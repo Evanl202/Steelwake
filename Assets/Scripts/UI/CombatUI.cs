@@ -10,6 +10,7 @@ public class CombatUI : MonoBehaviour
     public Sprite apShellIcon;
     public Image mainBatteryRadial;
     public TMP_Text mainBatteryTimer;
+    public GameObject shellSwitchPrompt;
 
     [Header("Torpedoes")]
     public GameObject torpedoPanel;
@@ -74,6 +75,12 @@ public class CombatUI : MonoBehaviour
                 ? remainingTime.ToString("0.0")
                 : "";
         }
+
+        if (shellSwitchPrompt != null)
+        {
+            shellSwitchPrompt.SetActive(remainingTime <= 0f);
+        }
+        
     }
 
     private void UpdateTorpedoes()
