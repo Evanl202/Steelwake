@@ -15,6 +15,20 @@ public class ShipMovement : MonoBehaviour
     
     private float currentSpeed = 0f;
 
+    [Header("Ocean Boundaries")]
+    public float minX = -499f;
+    public float maxX = 499f;
+    public float minZ = -499f;
+    public float maxZ = 499f;
+
+    private Vector3 previousPosition;
+    public Vector3 CurrentVelocity { get; private set; }
+
+    private void Start()
+    {
+        previousPosition = transform.position;
+    }
+
     void Update()
     {
         if (GameManager.Instance != null && !GameManager.Instance.gameRunning)
@@ -24,6 +38,17 @@ public class ShipMovement : MonoBehaviour
         
         HandleMovement();
         HandleTurning();
+    }
+
+    private void LateUpdate()
+    {
+        if (Time.deltaTime > 0f)
+        {
+            CurrentVelocity =
+                (transform.position - previousPosition) / Time.deltaTime;
+        }
+
+        previousPosition = transform.position;
     }
 
     private void HandleMovement()
@@ -54,6 +79,14 @@ public class ShipMovement : MonoBehaviour
         );
 
         transform.position += transform.forward * currentSpeed * Time.deltaTime;
+
+        // Keep ship inside ocean boundaries
+        Vector3 position = transform.position;
+
+        position.x = Mathf.Clamp(position.x, minX, maxX);
+        position.z = Mathf.Clamp(position.z, minZ, maxZ);
+
+        transform.position = position;
     }
 
     private void HandleTurning()
@@ -78,5 +111,6 @@ public class ShipMovement : MonoBehaviour
             turnInput * turnSpeed * Time.deltaTime
         );
     }
+    public float CurrentSpeed => currentSpeed;
 
 }
