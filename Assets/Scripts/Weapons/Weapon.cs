@@ -21,6 +21,11 @@ public class Weapon : MonoBehaviour
 
     public float reloadTime = 1f;
 
+    [Header("Turret Firing")]
+    public float turretFireInterval = 0.5f;
+
+    private float groupFireTimer = 0f;
+
     private float[] gunReloadTimers;
     private int nextGunGroupIndex = 0;
 
@@ -170,6 +175,9 @@ public class Weapon : MonoBehaviour
             }
         }
 
+        if (groupFireTimer > 0f)
+            groupFireTimer -= Time.deltaTime;
+
         if (torpedoReloadTimer > 0f)
         {
             torpedoReloadTimer -=Time.deltaTime;
@@ -180,7 +188,7 @@ public class Weapon : MonoBehaviour
             isAP = !isAP;
         }
 
-        if (Input.GetMouseButton(0))
+        if (Input.GetMouseButton(0) && groupFireTimer <= 0f)
         {
             Fire();
         }
@@ -489,6 +497,8 @@ public class Weapon : MonoBehaviour
             // This turret gets its own reload timer.
             gunReloadTimers[groupIndex] =
                 reloadTime * reloadMultiplier;
+
+            groupFireTimer = turretFireInterval;
 
             return;
         }
