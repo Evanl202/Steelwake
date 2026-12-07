@@ -24,7 +24,53 @@ The game combines naval movement and aiming with roguelite progression, ship-spe
 
 ## Ship Classes
 
-### Destroyer — Playable
+### Destroyer
+- Fast
+- Low health
+- Low armor
+- Smoke
+- Powerful torpedoes
+
+### Cruiser
+- Medium speed
+- Medium health
+- Medium armor
+- Torpedo radar
+- Balanced weapons
+
+### Battleship
+- Slow
+- High health
+- High armor
+- Repair
+- Reload boost
+- Heavy guns
+
+## Current Version
+
+### v0.1 - Basic Combat Prototype
+
+- [x] Player movement
+- [x] Mouse aiming
+- [x] Main battery
+- [x] Shell projectiles
+- [x] Enemy ships
+- [x] Enemy spawning
+
+### v0.2 - Basic UI and Leveling System
+- [x] XP system
+- [x] Upgrades
+- [x] Level Panel
+- [x] HUD
+
+### v0.3 - More classes, Enemy variety, and game time
+- [ ] Torpedoes
+- [ ] HE / AP
+- [ ] Armor
+- [ ] Multiple ship classes
+- [ ] Enemy sips
+- [ ] Game Time
+- [ ] Gun Aiming
 
 * High speed and maneuverability
 * Low health and armor
