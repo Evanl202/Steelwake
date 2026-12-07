@@ -30,6 +30,8 @@ public class Weapon : MonoBehaviour
     private int nextGunGroupIndex = 0;
 
     public float ReloadTimer => GetEarliestReloadTimer();
+
+    private bool waitForFireRelease = false;
     
     [Header ("Gun Rotation")]
     public float rotationSpeed = 360f;
@@ -157,8 +159,21 @@ public class Weapon : MonoBehaviour
     void Update()
     {
 
-        if (GameManager.Instance != null && !GameManager.Instance.gameRunning)
+        if ((GameManager.Instance != null && !GameManager.Instance.gameRunning)
+            || Time.timeScale <= 0f)
         {
+            if (Input.GetMouseButton(0))
+                waitForFireRelease = true;
+
+            return;
+        }
+
+        // Don't fire using the mouse click that selected an upgrade.
+        if (waitForFireRelease)
+        {
+            if (!Input.GetMouseButton(0))
+                waitForFireRelease = false;
+
             return;
         }
 
