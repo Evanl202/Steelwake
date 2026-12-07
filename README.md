@@ -1,174 +1,256 @@
-# Steelwake: Survivors
+# SteelWakes
 
-## Game Overview
+**SteelWakes** is a top-down naval roguelite survival game built with Unity 6 and C#. It combines the wave-based progression of *Vampire Survivors* with naval combat inspired by *World of Warships*.
 
-**Steelwake: Survivors** is a top-down naval survival game inspired by *Vampire Survivors* and *World of Warships*. Players control a warship, fight waves of enemy vessels, collect experience, and choose upgrades to improve their chances of survival.
+Command a warship, survive increasingly difficult enemy waves, destroy elite ships and bosses, collect experience, and choose upgrades to improve your ship throughout each run.
 
-The game combines naval movement and aiming with roguelite progression, ship-specific abilities, and increasingly difficult enemy encounters.
+**Current Development Version:** V0.8  
+**Engine:** Unity 6  
+**Language:** C#  
+**Version Control:** Git / GitHub
 
-## Core Features
+---
 
-* Top-down naval combat
-* Ship movement, turning, acceleration, and reversing
-* Mouse-aimed weapons
-* High-explosive (HE) and armor-piercing (AP) ammunition
-* Torpedo combat
-* Armor and angling mechanics
-* Multiple ship classes with distinct strengths and weaknesses
-* Enemy waves and boss encounters
-* Experience pickups and leveling
-* Randomized upgrade choices
-* Ship-specific abilities
-* Health HUD, experience bar, game timer, and Game Over screen
-* Restart functionality
+## Features
 
-## Ship Classes
+### Naval Combat
+- Top-down ship movement, acceleration, deceleration, reversing, and turning
+- Mouse-controlled main battery aiming
+- HE and AP ammunition with shell switching
+- AP armor penetration and critical hits
+- Multiple gun turrets and firing groups
+- Torpedo launchers with firing arcs and reload timers
+- Armor-based damage reduction
+- Torpedo damage protection
+- Ship-to-ship ramming mechanics
+- Damage numbers and combat feedback
 
-### Destroyer
-- Fast
-- Low health
-- Low armor
+### Playable Ships
+
+Three playable ship classes are currently supported:
+
+| Ship | Role | General Characteristics |
+|---|---|---|
+| Destroyer | Fast and maneuverable | Lower health and armor |
+| Cruiser | Balanced | Moderate speed, health, and armor |
+| Battleship | Heavy combat | High health and armor, slower movement |
+
+Ship-specific abilities are configured through the ship prefabs. Supported abilities include:
 - Smoke
-- Powerful torpedoes
-
-### Cruiser
-- Medium speed
-- Medium health
-- Medium armor
-- Torpedo radar
-- Balanced weapons
-
-### Battleship
-- Slow
-- High health
-- High armor
 - Repair
-- Reload boost
-- Heavy guns
+- Repair Party, which extinguishes fire and stops flooding
 
-## Current Version
+### Enemy Ships
+- Frigates
+- Destroyers
+- Cruisers
+- Battleships
+- Elite enemy variants
+- Enemy AI with different combat behaviors
+- Enemy positioning, orbiting, and weapon-range awareness
+- Enemy health bars
+- Experience and pickup drops
 
-### v0.1 - Basic Combat Prototype
+### Wave and Boss System
+- Progressively increasing enemy waves
+- Configurable wave duration
+- Increasing enemy spawn counts
+- Decreasing spawn intervals as waves progress
+- Enemy health, damage, and speed scaling
+- Configurable boss waves and boss prefabs
+- Elite enemy spawn chance
 
-- [x] Player movement
-- [x] Mouse aiming
-- [x] Main battery
-- [x] Shell projectiles
-- [x] Enemy ships
-- [x] Enemy spawning
+### Roguelite Progression
+- Experience pickups
+- Leveling system
+- Three randomized upgrade choices per level-up
+- Upgrade categories covering health, armor, speed, damage, weapons, and abilities
+- Upgrade limits and stat caps
+- XP multiplier upgrade, with a maximum of 2x
+- Upgrade banning system:
+  - Earn one ban token every three completed level-up choices
+  - Store up to ten tokens
+  - Spend one token to ban a displayed upgrade
+  - Banned upgrades remain unavailable for the rest of the run
 
-### v0.2 - Basic UI and Leveling System
-- [x] XP system
-- [x] Upgrades
-- [x] Level Panel
-- [x] HUD
+### Pickups
+- Repair
+- Temporary damage boost
+- Temporary reload boost
+- XP collection
+- Temporary invulnerability
 
-### v0.3 - More classes, Enemy variety, and game time
-- [ ] Torpedoes
-- [ ] HE / AP
-- [ ] Armor
-- [ ] Multiple ship classes
-- [ ] Enemy sips
-- [ ] Game Time
-- [ ] Gun Aiming
+### Fire and Flooding
+- HE shells can ignite ships
+- Torpedo hits can cause flooding
+- Fire and flooding deal damage over time
+- Repair Party can stop both effects
+- Both player and enemy ships can be affected
 
-* High speed and maneuverability
-* Low health and armor
-* Smoke ability
-* Torpedo-focused combat
+### User Interface
+- Main menu
+- Ship selection screen
+- Ship preview rotation and zoom
+- Health and XP bars
+- Level and wave announcements
+- Game timer
+- Main battery ammunition and reload display
+- Torpedo reload display
+- Ability cooldown icons
+- Fire and flooding status indicators
+- Boss health bar
+- Enemy health bars
+- Pickup notifications
+- Level-up and upgrade-ban interface
+- Pause menu
+- Game Over screen
+- End-of-run statistics
 
-### Cruiser — Playable
+### Run Statistics
+The Game Over screen supports tracking:
+- Survival time
+- Highest wave
+- Enemies defeated
+- Elite enemies defeated
+- Bosses defeated
+- Damage dealt
+- Damage received
+- XP collected
 
-* Balanced speed, health, and armor
-* Balanced main battery and torpedo capabilities
-* Torpedo radar ability
+### Settings and Audio
+- Master, music, and sound-effect volume controls
+- Persistent audio settings
+- Resolution selection
+- Display mode selection
+- Frame-rate selection
+- Audio and UI feedback
 
-### Battleship — Playable
+---
 
-* Low speed and maneuverability
-* High health and armor
-* Heavy main battery
-* Repair ability
-* Reload boost
+## Controls
 
-### Frigate — Enemy
+### Gameplay
 
-* Currently used as a non-playable enemy ship
-* Intended to provide a lower-threat opponent
-* Can appear alongside stronger enemy classes as difficulty increases
-* Potential candidate for the first playable ship in a future version
+| Input | Action |
+|---|---|
+| W / S | Accelerate / Reverse |
+| A / D | Turn left / Right |
+| Mouse | Aim main battery |
+| Left Mouse Button | Fire main battery |
+| Right Mouse Button | Launch torpedoes |
+| R | Switch between HE and AP |
+| F | Activate Smoke |
+| E | Activate Repair |
+| C | Activate Repair Party |
+| ESC | Pause / Resume |
 
-## Version History
+Abilities are only usable when the selected ship has the corresponding ability and its cooldown is ready.
 
-### V0.1 — Core Gameplay Foundation
+### Ship Selection
 
-* [x] Initial player ship and movement
-* [x] Basic enemy spawning
-* [x] Basic combat and projectiles
-* [x] Initial game scene and gameplay structure
+| Input | Action |
+|---|---|
+| Left Mouse Button + Drag | Rotate ship preview |
+| Mouse Wheel | Zoom ship preview |
 
-### V0.2 — Roguelite Progression and UI
+---
 
-* [x] Experience pickups
-* [x] Experience bar
-* [x] Leveling system
-* [x] Level-up panel
-* [x] Three randomized upgrade choices
-* [x] Speed upgrade
-* [x] Damage upgrade
-* [x] Reload upgrade
-* [x] Health upgrade
-* [x] Health HUD
-* [x] Game Over screen
-* [x] Restart functionality
+## Project Structure
 
-### V0.3 — Enemy Variety and Combat Balancing
+Scripts are organized under `Assets/Scripts`.
 
-* [x] Multiple enemy ship classes
-* [x] Frigate, Destroyer, Cruiser, and Battleship enemy types
-* [x] Enemy spawning that changes as the game progresses
-* [x] Combat balancing and testing
-* [x] Improvements to enemy movement and engagement behavior
+```text
+Assets/
+└── Scripts/
+    ├── Camera/
+    │   └── CameraFollow.cs
+    ├── Core/
+    │   ├── CombatFeedbackManager.cs
+    │   ├── ExperienceManager.cs
+    │   ├── GameManager.cs
+    │   ├── GameTimer.cs
+    │   ├── ShipFire.cs
+    │   ├── ShipFlooding.cs
+    │   └── UpgradeManager.cs
+    ├── Enemies/
+    │   ├── EnemyRegistry.cs
+    │   ├── EnemyShip.cs
+    │   └── EnemySpawner.cs
+    ├── Game Settings/
+    │   ├── AudioSettingsManager.cs
+    │   ├── ButtonClickSound.cs
+    │   ├── GameAudioSFX.cs
+    │   ├── GameSettings.cs
+    │   └── RandomMusicPlayer.cs
+    ├── PickUps/
+    │   ├── PickUpEffects.cs
+    │   ├── PickupItem.cs
+    │   └── XPPickup.cs
+    ├── Player/
+    │   ├── PlayerShip.cs
+    │   ├── PlayerSpawner.cs
+    │   ├── RammingCollision.cs
+    │   ├── ShipAbilities.cs
+    │   ├── ShipMovement.cs
+    │   └── ShipWake.cs
+    ├── UI/
+    │   ├── AbilitiesUI.cs
+    │   ├── BossHealthBar.cs
+    │   ├── CombatUI.cs
+    │   ├── DamageNumber.cs
+    │   ├── EnemyHealthBar.cs
+    │   ├── HealthBarUI.cs
+    │   ├── LevelUpUI.cs
+    │   ├── MainMenu.cs
+    │   ├── PauseMenu.cs
+    │   ├── PickupNotificationUI.cs
+    │   ├── ShipSelectionManager.cs
+    │   ├── WaveAnnouncementUI.cs
+    │   └── XPBarUI.cs
+    └── Weapons/
+        ├── EnemyShell.cs
+        ├── EnemyTorpedo.cs
+        ├── EnemyWeapon.cs
+        ├── Shell.cs
+        ├── Torpedo.cs
+        └── Weapon.cs
+```
 
-### V0.4 — Weapons and Naval Combat Improvements
+---
 
-* [x] Expanded weapon systems
-* [x] HE and AP ammunition support
-* [x] Torpedo launching and collision behavior
-* [x] Multiple gun and torpedo launcher support
-* [x] Weapon aiming and firing arcs
-* [x] Improvements to enemy weapon systems
-* [x] Ship movement refinements
+## Scenes
 
-### V0.5 — Ship Abilities and Combat Polish
+The game scripts reference the following scene names:
 
-* [x] Playable ship classes
-* [x] Enemy ship variety, including Frigates
-* [x] Ship-specific abilities
-* [x] Boss-related systems
-* [x] Combat feedback
-* [x] Expanded combat and HUD elements
-* [x] Imported ship models and turret pivot improvements
-* [x] Weapon and torpedo aiming refinements
+| Scene | Purpose |
+|---|---|
+| `MainMenu` | Main menu and options |
+| `ShipSelection` | Choose and preview a playable ship |
+| `Main` | Main gameplay scene |
 
-## Future Development
+These scenes must be included in Unity's Build Profiles / scene list, and their names must match the names used by the scripts.
 
-Potential future improvements include:
-
-* Making the Frigate the first playable ship
-* Further enemy AI improvements
-* Additional ship models and classes
-* More ship-specific abilities
-* Additional weapon types and upgrades
-* New enemy formations and boss encounters
-* Further combat balancing and polish
-
-## Ship Models and Design
-
-Ship models are being created and customized for Steelwake. Ship selection will focus on the game's own ship classes and models rather than separate IJN or USS faction-selection options.
+---
 
 ## Technology
 
-* **Engine:** Unity 6
-* **Language:** C#
-* **Version Control:** Git and GitHub
+- Unity 6
+- C#
+- Unity UI
+- TextMeshPro
+- Unity Audio Mixer
+- Unity Input System / legacy input APIs
+
+---
+
+## Development Status
+
+SteelWakes is an actively developed project. V0.8 includes the core naval combat, ship selection, enemy waves, bosses, upgrades, abilities, pickups, HUD, settings, and run-statistics systems.
+
+Future development may include additional ships, enemy types, upgrades, bosses, combat improvements, and further performance and UI polish.
+
+---
+
+## Credits
+
+See `audiocredit.txt` for audio asset credits and attribution.
