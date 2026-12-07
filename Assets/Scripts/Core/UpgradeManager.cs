@@ -28,15 +28,15 @@ public class UpgradeManager : MonoBehaviour
     public float torpedoSpeedFlatIncrease = 3f;
 
     [Header ("Percentage Upgrades")]
-    public float healthPercentIncrease = 0.05f;
-    public float armorPercentIncrease = 0.05f;
+    public float healthPercentIncrease = 0.10f;
+    public float armorPercentIncrease = 0.10f;
 
-    public float damagePercentIncrease = 0.05f;
-    public float heDamagePercentIncrease = 0.05f;
-    public float apDamagePercentIncrease = 0.05f;
-    public float torpedoDamagePercentIncrease = 0.05f;
+    public float damagePercentIncrease = 0.10f;
+    public float heDamagePercentIncrease = 0.10f;
+    public float apDamagePercentIncrease = 0.10f;
+    public float torpedoDamagePercentIncrease = 0.10f;
 
-    public float penetrationPercentIncrease = 0.05f;
+    public float penetrationPercentIncrease = 0.10f;
     public float reloadPercentReduction = 0.05f;
     public float speedPercentIncrease = 0.10f;
 
